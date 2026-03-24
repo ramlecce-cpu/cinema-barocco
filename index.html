@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Cinema Barocco</title>
+
+<style>
+body {
+  background: #120608;
+  color: #f8f0e6;
+  font-family: "Playfair Display", serif;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  border-bottom: 2px solid #8b0000;
+}
+
+header h1 {
+  color: #f5e1b8;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #8b0000;
+}
+
+#editor, #gallery {
+  max-width: 900px;
+  margin: 20px auto;
+  background: #3b0000;
+  padding: 20px;
+  border: 1px solid #8b0000;
+  box-shadow: 0 0 15px rgba(0,0,0,0.7);
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  color: #f5e1b8;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 8px;
+  background: #1b0a0a;
+  border: 1px solid #8b0000;
+  color: #f8f0e6;
+}
+
+button {
+  margin-top: 10px;
+  padding: 8px 16px;
+  background: #d4af37;
+  border: none;
+  color: #120608;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#frames-preview {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #e0c9a6;
+}
+
+.film {
+  background: #3b0000;
+  padding: 20px;
+  border: 1px solid #8b0000;
+  margin-bottom: 20px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.7);
+}
+
+.film-title {
+  font-size: 20px;
+  color: #f5e1b8;
+  text-transform: uppercase;
+}
+
+.film-author {
+  font-size: 14px;
+  color: #e0c9a6;
+  font-style: italic;
+}
+
+.film-poem {
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+
+.film-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.film-grid img {
+  width: 100%;
+  border: 5px solid #d4af37;
+  background: #120608;
+  box-shadow: 0 0 10px rgba(0,0,0,0.8);
+}
+
+.qr-box {
+  text-align: right;
+  margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <h1>Cinema Barocco Leccese</h1>
+  <p>Poeti, immagini, musica: piccoli film d’autore in cornici dorate.</p>
+</header>
+
+<section id="audio-section" style="text-align:center;">
+  <button id="play-music">🎵 Avvia musica barocca</button>
+  <audio id="audio-barocco" loop>
+    <source src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Baroque_Ensemble/Baroque_Collection/01_-_Baroque_Ensemble_-_Adagio.mp3" type="audio/mpeg">
+  </audio>
+</section>
+
+<section id="editor">
+  <h2>Crea il tuo film barocco</h2>
+
+  <label>Nome autore</label>
+  <input id="author" type="text">
+
+  <label>Titolo del film</label>
+  <input id="title" type="text">
+
+  <label>Testo poetico</label>
+  <textarea id="poem"></textarea>
+
+  <label>URL immagine</label>
+  <input id="frame-image" type="text">
+  <button id="add-frame">Aggiungi immagine</button>
+
+  <div id="frames-preview"></div>
+
+  <button id="publish-film" class="publish">Pubblica film barocco</button>
+</section>
+
+<section id="gallery">
+  <h2>Galleria dei film barocchi</h2>
+  <div id="films-list"></div>
+</section>
+
+<script>
+let tempFrames = [];
+
+document.getElementById("play-music").onclick = () => {
+  document.getElementById("audio-barocco").play();
+};
+
+document.getElementById("add-frame").onclick = () => {
+  const url = document.getElementById("frame-image").value.trim();
+  if (!url) return;
+  tempFrames.push(url);
+  document.getElementById("frame-image").value = "";
+  renderPreview();
+};
+
+function renderPreview() {
+  const box = document.getElementById("frames-preview");
+  box.innerHTML = tempFrames.map((f,i) => `${i+1}. ${f}`).join("<br>");
+}
+
+document.getElementById("publish-film").onclick = () => {
+  const author = document.getElementById("author").value.trim();
+  const title = document.getElementById("title").value.trim();
+  const poem = document.getElementById("poem").value.trim();
+
+  if (!author || !title) {
+    alert("Inserisci autore e titolo");
+    return;
+  }
+
+  const id = Date.now();
+  const pageUrl = window.location.href.split("#")[0];
+  const filmUrl = `${pageUrl}#film-${id}`;
+
+  const filmHTML = `
+    <div class="film" id="film-${id}">
+      <div class="film-title">${title}</div>
+      <div class="film-author">di ${author}</div>
+      <div class="film-poem">${poem}</div>
+
+      <div class="film-grid">
+        ${tempFrames.map(url => `<img src="${url}">`).join("")}
+      </div>
+
+      <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(filmUrl)}">
+      </div>
+    </div>
+  `;
+
+  document.getElementById("films-list").insertAdjacentHTML("beforeend", filmHTML);
+
+  document.getElementById("author").value = "";
+  document.getElementById("title").value = "";
+  document.getElementById("poem").value = "";
+  tempFrames = [];
+  renderPreview();
+};
+</script>
+
+</body>
+</html>
